@@ -8,7 +8,7 @@
   <title>Kalorier</title>
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
   <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="css/kalorier.css?v=cde95b9">
+  <link rel="stylesheet" href="css/kalorier.css?v=32e2673">
   <link rel="icon" href="/kalorier/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/kalorier/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/kalorier/apple-touch-icon.png">
@@ -130,10 +130,16 @@
         <span class="field-label">Mengde <output id="entry-amount"></output></span>
         <input type="range" id="entry-range">
       </label>
-      <label class="field field-time">
-        <span class="field-label">Tid</span>
-        <input type="time" id="entry-time" required>
-      </label>
+      <div class="field-when">
+        <label class="field field-date">
+          <span class="field-label">Dato <output id="entry-day"></output></span>
+          <input type="date" id="entry-date" required>
+        </label>
+        <label class="field field-time">
+          <span class="field-label">Tid</span>
+          <input type="time" id="entry-time" required>
+        </label>
+      </div>
       <label class="field" id="entry-note-field">
         <span class="field-label">Hva var det? (valgfritt)</span>
         <input type="text" id="entry-note" maxlength="200" autocomplete="off">
@@ -172,6 +178,6 @@
   </div>
 
   <script src="/js/theme.js"></script>
-  <script type="module" src="js/kalorier.js?v=cde95b9"></script>
+  <script type="module" src="js/kalorier.js?v=32e2673"></script>
 </body>
 </html>

@@ -467,8 +467,12 @@ function openEntry(cat, entry) {
   r.step = 'any';
   r.value = value;
 
+  // Dato og tid vises og kan settes (Vidar 2026-12-05): ny oppføring får dagen som vises og
+  // klokkeslettet nå, en redigert beholder sine.
   const t = entry ? entry.t : new Date();
+  $('entry-date').value = dayKey(entry ? entry.t : day);
   $('entry-time').value = hhmm(t);
+  updateWhen();
   $('entry-note').value = entry ? entry.notat : '';
   $('entry-note-field').hidden = !(cat.notat || (entry && entry.notat));
   $('entry-delete').hidden = !entry;
@@ -501,13 +505,32 @@ function updateDialog() {
   $('entry-save').disabled = k === 0; // 0 kcal er ingenting å lagre; slett i stedet
 }
 
+// Dagen i klartekst ved siden av datofeltet: «i dag», «i går» eller ukedagen.
+function entryDay() {
+  const v = $('entry-date').value;
+  if (!v) return null;
+  const [y, m, d] = v.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function dayWord(d) {
+  const diff = Math.round((startOfDay(d) - startOfDay(new Date())) / 864e5);
+  if (diff === 0) return 'i dag';
+  if (diff === -1) return 'i går';
+  if (diff === 1) return 'i morgen';
+  return d.toLocaleDateString('nb-NO', { weekday: 'long' });
+}
+function updateWhen() {
+  const d = entryDay();
+  $('entry-day').textContent = d ? dayWord(d) : '';
+}
+
 function closeEntry() { $('entry').close(); }
 
 async function saveEntry(ev) {
   ev.preventDefault();
   if ($('entry-save').disabled) return;
   const [h, mi] = ($('entry-time').value || '12:00').split(':').map(Number);
-  const base = editing ? editing.t : day;
+  const base = entryDay() || (editing ? editing.t : day);
   const t = new Date(base.getFullYear(), base.getMonth(), base.getDate(), h, mi);
   const data = {
     t: Timestamp.fromDate(t),
@@ -520,6 +543,8 @@ async function saveEntry(ev) {
   const cat = current, wasEditing = editing;
   closeEntry();
   try {
+    // Hent uka oppføringen havner i før den skrives, så den ikke leses inn to ganger.
+    await ensureFrom(mondayOf(t));
     let id;
     if (wasEditing) {
       id = wasEditing.id;
@@ -530,8 +555,11 @@ async function saveEntry(ev) {
     }
     const saved = { id, t, kat: data.kat, kcal: data.kcal, notat: data.notat, kilde: data.kilde };
     entries.push(saved);
+    // Havnet den på en annen dag enn den som vises, gå dit, så den synes.
+    if (dayKey(t) !== dayKey(day)) { day = startOfDay(t); followToday = isToday(day); }
     render();
-    const what = `${cat.navn}, ${(data.kcal < 0 ? '−' : '') + fmt0(Math.abs(data.kcal))} kcal`;
+    const when = isToday(t) ? '' : `, ${shortDate.format(t)}`;
+    const what = `${cat.navn}, ${(data.kcal < 0 ? '−' : '') + fmt0(Math.abs(data.kcal))} kcal${when}`;
     if (wasEditing) toast('Lagret: ' + what, () => restore(wasEditing));
     else toast('Lagt inn: ' + what, () => remove(saved, true));
   } catch (err) {
@@ -583,6 +611,7 @@ $('more-weeks').addEventListener('click', async () => {
   render();
 });
 $('entry-range').addEventListener('input', () => { kcalLocked = null; updateDialog(); });
+$('entry-date').addEventListener('input', updateWhen);
 $('entry-form').addEventListener('submit', saveEntry);
 $('entry-cancel').addEventListener('click', closeEntry);
 $('entry-close').addEventListener('click', closeEntry);

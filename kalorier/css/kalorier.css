@@ -121,7 +121,7 @@ table.weeks tr.muted td { color: var(--text-muted); }
 .field { display: grid; gap: 6px; }
 .field-label { font-size: 14px; color: var(--text-muted); }
 .field-label output { color: var(--text); font-weight: 700; margin-left: 4px; font-variant-numeric: tabular-nums; }
-.field input[type="text"], .field input[type="time"] {
+.field input[type="text"], .field input[type="time"], .field input[type="date"] {
   font: inherit; color: var(--text); background: var(--surface);
   border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 10px 12px; min-height: 44px;
 }
@@ -156,7 +156,9 @@ table.weeks tr.muted td { color: var(--text-muted); }
 }
 .entry-kcal { font-size: 40px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .entry-dialog input[type="range"] { accent-color: var(--c); }
-.field-time { max-width: 160px; }
+.field-when { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; }
+.field-when input { width: 100%; min-width: 0; }
+.field-when output { font-weight: 600; }
 .entry-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
 .entry-actions .btn { min-height: 44px; }
 .btn-danger { color: var(--danger); margin-right: auto; }
