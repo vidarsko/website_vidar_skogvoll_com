@@ -210,3 +210,7 @@ table.weeks tr.muted td { color: var(--text-muted); }
 .tanke-svar-status { font-size: 13px; color: var(--text-muted); min-height: 1em; }
 .tanke-regel { margin-top: 12px; font-size: 14px; color: var(--text-muted); border-left: 3px solid var(--g-frukt); padding-left: 10px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Simuleringen i Dagens tanke: iframe i full bredde, høy nok for et lite canvas med kontroller. */
+.tanke-sim { margin-top: 12px; display: grid; gap: 10px; }
+.tanke-sim > .btn { justify-self: start; }
+.tanke-sim-ramme iframe { display: block; width: 100%; height: min(70vh, 480px); border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; }

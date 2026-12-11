@@ -143,3 +143,10 @@ main { grid-template-columns: minmax(0, 1fr); }
   .dialog-inner { padding: 20px; }
   .sak-dialog h2 { font-size: 22px; }
 }
+
+/* Ferdighetstreet og figuren (fra 2026-12-11, den daglige artikkelen om svensk skole).
+   Figuren står på hvit bakgrunn også i mørkt tema, så en SVG med mørke streker kan leses. */
+.tre-knapp { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; min-width: 44px; padding: 6px 12px; color: var(--sek-4); border-color: currentColor; text-decoration: none; }
+.sak-figur { margin: 4px 0; display: grid; gap: 6px; }
+.sak-figur img { width: 100%; height: auto; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; }
+.sak-figur figcaption { font-size: 13px; color: var(--text-muted); }

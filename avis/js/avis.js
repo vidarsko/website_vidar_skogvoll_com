@@ -29,6 +29,11 @@
 // kort under sakene med de samme tomlene. Den lagres i avislest som en sak med seksjon «stilling»,
 // og følger ikke med til nye utgaver: hver utgave har sin egen.
 //
+// Figur og ferdighetstre (fra 2026-12-11, for den daglige artikkelen om svensk skole): en sak kan
+// ha en figur (figur.svg og figur.tekst), som vises i dialogen som et bilde (data-URI i <img>, så
+// ingenting i SVG-en kan kjøre), og tre: true, som gir kortet og dialogen en knapp som åpner
+// ferdighetstreet (/avis/tre/) i ny fane.
+//
 // Lokal forhåndsvisning uten Firebase: start en server i repoets rot (python -m http.server)
 // og åpne http://localhost:8000/avis/?fil=2026-11-17, som leser tools/avis/2026-11-17.json.
 // &eldre=2026-11-16 legger til en eldre utgave, og &vurdert=<dato>_<sak-id> later som en sak var
@@ -190,6 +195,30 @@ function stillingMeta(st) {
   return p;
 }
 
+// Knappen til ferdighetstreet: åpner /avis/tre/ i ny fane. På kortet bare ikonet, i dialogen med tekst.
+const TRE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.5"/><circle cx="5" cy="19.5" r="2.5"/><circle cx="19" cy="19.5" r="2.5"/><path d="M12 7v4M12 11l-6 6M12 11l6 6"/></svg>';
+function treKnapp(stor) {
+  const a = el('a', 'btn tre-knapp' + (stor ? ' stor' : ''));
+  a.href = '/avis/tre/';
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.title = 'Ferdighetstreet: hva vi har gått gjennom om svensk skole';
+  a.setAttribute('aria-label', 'Ferdighetstreet');
+  a.innerHTML = TRE + (stor ? '<span>Ferdighetstreet</span>' : '');
+  a.addEventListener('click', (e) => e.stopPropagation());
+  return a;
+}
+
+// Figuren: SVG-en som bilde, med bildeteksten under.
+function figur(f) {
+  const fig = el('figure', 'sak-figur');
+  const img = el('img');
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(f.svg);
+  img.alt = f.tekst;
+  fig.append(img, el('figcaption', null, f.tekst));
+  return fig;
+}
+
 // Tommelen peker opp; tommel ned er samme tegning snudd i CSS-en.
 const TOMMEL = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3z"/><path d="M7 10l4-7a2.5 2.5 0 0 1 3 2.6L13.5 9H19a2 2 0 0 1 2 2.3l-1.3 8A2 2 0 0 1 17.7 21H7"/></svg>';
 const TOMLER = [
@@ -235,6 +264,7 @@ function kort(sak, hoved) {
   apne.addEventListener('click', () => apneSak(sak));
   h.append(apne);
   const bunn = el('div', 'sak-bunn');
+  if (sak.tre) bunn.append(treKnapp(false));
   bunn.append(tbKnapp(sak), onskeKnapper(sak, false), tommelKnapper(sak, false));
   a.append(meta(sak, seksjon === 'alle'), h, el('p', 'sak-tekst', sak.sammendrag), bunn);
   return a;
@@ -427,6 +457,7 @@ function apneSak(sak) {
   $('d-tittel').textContent = sak.tittel;
   const t = $('d-tekst');
   t.replaceChildren(el('p', null, sak.sammendrag));
+  if (sak.figur && sak.figur.svg) t.append(figur(sak.figur));
   for (const avsnitt of (sak.mer || '').split(/\n\s*\n/).filter(Boolean)) t.append(el('p', null, avsnitt));
   $('d-hvorfor').textContent = sak.hvorfor;
   $('d-hvorfor-tittel').textContent = sak.stilling ? 'Hvorfor denne stillingen' : 'Hvorfor du får denne';
@@ -443,7 +474,7 @@ function apneSak(sak) {
     if (k.dato) li.append(el('span', 'kilde-dato', KORT.format(somDato(k.dato))));
     ul.append(li);
   }
-  $('d-bunn').replaceChildren(tbKnapp(sak), onskeKnapper(sak, true), tommelKnapper(sak, true));
+  $('d-bunn').replaceChildren(...(sak.tre ? [treKnapp(true)] : []), tbKnapp(sak), onskeKnapper(sak, true), tommelKnapper(sak, true));
   $('dialog').showModal();
 }
 

@@ -8,7 +8,7 @@
   <title>Kalorier</title>
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
   <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="css/kalorier.css?v=b9d483c">
+  <link rel="stylesheet" href="css/kalorier.css?v=d30ade7">
   <link rel="icon" href="/kalorier/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/kalorier/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/kalorier/apple-touch-icon.png">
@@ -64,6 +64,13 @@
         </summary>
         <div class="tanke-tekst" id="tanke-tekst"></div>
         <p class="tanke-regel" id="tanke-regel" hidden></p>
+        <!-- Simuleringen (valgfri, fra 2026-12-11): en selvstendig HTML-side fra lappen, i en iframe
+             uten tilgang til siden (sandbox="allow-scripts", ingen allow-same-origin). Lastes først
+             når knappen trykkes. -->
+        <div class="tanke-sim" id="tanke-sim" hidden>
+          <button class="btn" type="button" id="tanke-sim-knapp" aria-expanded="false">Vis simuleringen</button>
+          <div class="tanke-sim-ramme" id="tanke-sim-ramme" hidden></div>
+        </div>
         <!-- Tilbakemelding på lappen: knappen åpner popupen #tb. -->
         <div class="tanke-svar"><button class="btn" type="button" id="tanke-svar-knapp" aria-pressed="false">Tilbakemelding</button></div>
       </details>
@@ -178,6 +185,6 @@
   </div>
 
   <script src="/js/theme.js"></script>
-  <script type="module" src="js/kalorier.js?v=b9d483c"></script>
+  <script type="module" src="js/kalorier.js?v=d30ade7"></script>
 </body>
 </html>

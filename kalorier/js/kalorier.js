@@ -194,6 +194,7 @@ async function loadTanke() {
   }));
   $('tanke-regel').textContent = lapp.huskeregel || '';
   $('tanke-regel').hidden = !lapp.huskeregel;
+  tankeSim(lapp);
   let lukket = null;
   try { lukket = localStorage.getItem('tanke-lukket'); } catch (e) {}
   $('tanke').open = lukket !== lapp.dato;
@@ -204,6 +205,31 @@ async function loadTanke() {
       if ($('tanke').open) localStorage.removeItem('tanke-lukket');
       else localStorage.setItem('tanke-lukket', lapp.dato);
     } catch (e) {}
+  });
+}
+
+// Simuleringen: en hel HTML-side i lappen (feltet simulering), vist i en iframe med
+// sandbox="allow-scripts" og uten allow-same-origin, så den ikke når innloggingen, Firestore eller
+// noe annet på siden. Den lages først når Vidar trykker, og knappen skjuler den igjen.
+function tankeSim(lapp) {
+  const boks = $('tanke-sim');
+  boks.hidden = !lapp.simulering;
+  if (!lapp.simulering) return;
+  const knapp = $('tanke-sim-knapp');
+  const ramme = $('tanke-sim-ramme');
+  knapp.addEventListener('click', () => {
+    const vis = ramme.hidden;
+    if (vis && !ramme.firstChild) {
+      const f = document.createElement('iframe');
+      f.setAttribute('sandbox', 'allow-scripts');
+      f.setAttribute('referrerpolicy', 'no-referrer');
+      f.title = 'Simulering: ' + lapp.tittel;
+      f.srcdoc = lapp.simulering;
+      ramme.append(f);
+    }
+    ramme.hidden = !vis;
+    knapp.setAttribute('aria-expanded', String(vis));
+    knapp.textContent = vis ? 'Skjul simuleringen' : 'Vis simuleringen';
   });
 }
 
