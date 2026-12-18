@@ -1,18 +1,21 @@
 /* Avisa: bare det som ikke finnes i /css/style.css. */
 
-/* Seksjonsfargene: seks plasser, og utgaven sier hvilken plass hver seksjon får
+/* Seksjonsfargene: sju plasser, og utgaven sier hvilken plass hver seksjon får
    (seksjoner[].farge), så samme seksjon har samme farge fra dag til dag. Fargen står
    alltid ved seksjonsnavnet og bærer aldri mening alene. Samme toner som kaloriappen. */
 :root {
   --sek-1: #2a78d6; --sek-2: #e05a26; --sek-3: #1a9a6c;
   --sek-4: #c98500; --sek-5: #d55181; --sek-6: #7656e8;
+  --sek-7: #0e7f8c;
 }
 html[data-theme="dark"] {
   --sek-1: #5b9cf0; --sek-2: #f07a45; --sek-3: #2fc48e;
   --sek-4: #f0b429; --sek-5: #ec7fa8; --sek-6: #9b85f5;
+  --sek-7: #3cc3d1;
 }
 .sek-1 { --c: var(--sek-1); } .sek-2 { --c: var(--sek-2); } .sek-3 { --c: var(--sek-3); }
 .sek-4 { --c: var(--sek-4); } .sek-5 { --c: var(--sek-5); } .sek-6 { --c: var(--sek-6); }
+.sek-7 { --c: var(--sek-7); }
 
 main { grid-template-columns: minmax(0, 1fr); }
 [hidden] { display: none !important; }
