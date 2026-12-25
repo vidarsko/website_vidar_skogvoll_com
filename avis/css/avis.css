@@ -169,7 +169,7 @@ button.landkort:hover { background: var(--surface-hover); border-color: var(--ac
 .land-skjult { place-self: center; font-size: 40px; font-weight: 800; color: var(--accent); }
 .land-ord { place-self: center; max-width: 100%; font-size: 22px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
 .landflagg { place-self: center; max-width: 100%; max-height: 132px; border: 1px solid var(--border-strong); border-radius: 4px; }
-.land-kartboks { display: grid; place-items: center; min-height: 0; font-size: 13px; color: var(--text-muted); }
+.land-kartboks { border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; min-height: 0; font-size: 13px; color: var(--text-muted); }
 .landkart { width: 100%; height: 100%; max-height: 138px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--sek-1) 16%, var(--surface)); }
 /* Uten .landkart foran: slike selektorer når ikke inn i kopiene fra <use>. */
 .kart-andre { fill: #C9C1B3; stroke: var(--surface); stroke-width: 0.4; vector-effect: non-scaling-stroke; }
@@ -187,3 +187,12 @@ html[data-theme="dark"] .kart-andre { fill: #7A7265; stroke-width: 0.2; }
   .landflagg, .landkart { max-height: 106px; }
   .land-ord { font-size: 19px; }
 }
+
+.land-kartboks:hover .landkart { outline: 2px solid var(--accent); }
+/* Globusen. Fargene leses av globus.js. */
+.globus-dialog { width: min(640px, calc(100% - 24px)); --hav: #CFE0F5; --hav-kant: #8FB2DD; --jord: #C9C1B3; --grense: #FFFFFF; --rutenett: rgba(20, 60, 120, 0.12); }
+html[data-theme="dark"] .globus-dialog { --hav: #25364F; --hav-kant: #131C2A; --jord: #7A7265; --grense: #25364F; --rutenett: rgba(255, 255, 255, 0.08); }
+.globus-flate { display: block; width: 100%; aspect-ratio: 1; max-height: calc(100vh - 230px); touch-action: none; cursor: grab; border-radius: var(--radius-sm); }
+.globus-flate:active { cursor: grabbing; }
+.globus-knapper { display: flex; justify-content: center; gap: 8px; }
+.globus-knapper .btn { min-width: 44px; min-height: 40px; }

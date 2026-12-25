@@ -37,7 +37,7 @@
 //
 // Dagens land (fra 2026-12-26): feltet dagens_land gir fire kort: flagg, land, hovedstad og kart.
 // Ett av de tre første (vis) står åpent, resten snus med et klikk, og når alle er snudd, kommer
-// huskeregelen. Ingenting lagres, så kortene er skjult igjen neste gang siden lastes. Flaggene
+// huskeregelen. Et klikk på kartet åpner en globus (globus.js, lastet først da). Ingenting lagres, så kortene er skjult igjen neste gang siden lastes. Flaggene
 // og verdenskartet er statiske filer i /avis/land/, laget av tools/land/bygg.mjs.
 //
 // Lokal forhåndsvisning uten Firebase: start en server i repoets rot (python -m http.server)
@@ -188,10 +188,16 @@ function tegnLand(dl) {
     ['land', 'Land', () => el('span', 'land-ord', dl.land)],
     ['hovedstad', 'Hovedstad', () => el('span', 'land-ord', dl.hovedstad)],
     ['kart', 'Kart', () => {
-      const boks = el('span', 'land-kartboks');
+      const boks = el('button', 'land-kartboks');
+      boks.type = 'button';
+      boks.title = 'Åpne globusen';
+      boks.setAttribute('aria-label', 'Kart med dagens land markert. Åpne globusen');
+      boks.addEventListener('click', () => {
+        import('./globus.js' + new URL(import.meta.url).search).then((m) => m.apneGlobus(dl.iso)).catch(() => say('Klarte ikke å åpne globusen.'));
+      });
       hentVerden().then((k) => {
         const kart = landkart(k, dl.iso);
-        kart.setAttribute('aria-label', 'Kart med dagens land markert');
+        kart.setAttribute('aria-hidden', 'true');
         boks.replaceChildren(kart);
       }).catch(() => { boks.textContent = 'Klarte ikke å hente kartet.'; });
       return boks;
