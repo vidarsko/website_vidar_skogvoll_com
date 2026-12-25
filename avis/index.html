@@ -10,8 +10,8 @@
   <link rel="icon" href="/avis/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/avis/apple-touch-icon.png">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-  <link rel="stylesheet" href="/css/style.css?v=f5af5b5">
-  <link rel="stylesheet" href="css/avis.css?v=f5af5b5">
+  <link rel="stylesheet" href="/css/style.css?v=58bb078">
+  <link rel="stylesheet" href="css/avis.css?v=58bb078">
 </head>
 <body>
   <a class="skip-link" href="#main">Hopp til innholdet</a>
@@ -49,6 +49,14 @@
         </button>
       </div>
 
+      <!-- Dagens land: fire kort (flagg, land, hovedstad, kart). Ett vises, resten snus med et klikk.
+           Huskeregelen kommer når alle er snudd. -->
+      <section class="land" id="land" aria-labelledby="land-tittel" hidden>
+        <h2 id="land-tittel">Dagens land</h2>
+        <div class="land-kort" id="land-kort"></div>
+        <div class="land-svar" id="land-svar" aria-live="polite"></div>
+      </section>
+
       <div class="seg filter" id="filter" role="radiogroup" aria-label="Seksjon"></div>
 
       <section class="saker" id="saker" aria-label="Sakene"></section>
@@ -59,7 +67,7 @@
         <div class="saker" id="stilling"></div>
       </section>
 
-      <!-- Uvurderte saker fra de siste dagene. Vises bare i den nyeste utgaven. -->
+      <!-- Uvurderte saker fra tidligere utgaver. Vises bare i den nyeste utgaven. -->
       <section class="eldre-blokk" id="eldre-blokk" aria-labelledby="eldre-tittel" hidden>
         <h2 id="eldre-tittel">Fra tidligere dager</h2>
         <div class="saker" id="eldre"></div>
@@ -124,7 +132,7 @@
     </div>
   </dialog>
 
-  <script src="/js/theme.js?v=f5af5b5"></script>
-  <script type="module" src="js/avis.js?v=f5af5b5"></script>
+  <script src="/js/theme.js?v=58bb078"></script>
+  <script type="module" src="js/avis.js?v=58bb078"></script>
 </body>
 </html>

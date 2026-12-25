@@ -9,8 +9,9 @@
 // og beholder navnet, så Firestore-reglene er de samme; eldre merker uten vurdering er bare «lest».
 // Nattjobben eksporterer vurderingene og bruker dem til å justere hva avisa skriver om.
 // En vurdert sak blir stående (dempet) til siden lastes på nytt, så ingenting hopper. Ved neste
-// lasting er den borte. Uvurderte saker fra de siste sju dagene følger med i den nyeste utgaven,
-// under «Fra tidligere dager». «Vis vurderte» henter fram igjen sakene som var vurdert da siden
+// lasting er den borte. Uvurderte saker følger med i den nyeste utgaven, under «Fra tidligere
+// dager», til de er vurdert: utgaven sier selv hvilke dager de ligger i (uleste_fra). Nattjobben
+// legger ikke til nye saker når det ligger rundt to dagers uleste framme. «Vis vurderte» henter fram igjen sakene som var vurdert da siden
 // ble lastet, dempet og med tommelen trykket inn, så de kan åpnes eller vurderes på nytt.
 // Et trykk på tommelen som alt er trykket inn, angrer vurderingen.
 //
@@ -34,6 +35,11 @@
 // ingenting i SVG-en kan kjøre), og tre: true, som gir kortet og dialogen en knapp som åpner
 // ferdighetstreet (/avis/tre/) i ny fane.
 //
+// Dagens land (fra 2026-12-26): feltet dagens_land gir fire kort: flagg, land, hovedstad og kart.
+// Ett av de tre første (vis) står åpent, resten snus med et klikk, og når alle er snudd, kommer
+// huskeregelen. Ingenting lagres, så kortene er skjult igjen neste gang siden lastes. Flaggene
+// og verdenskartet er statiske filer i /avis/land/, laget av tools/land/bygg.mjs.
+//
 // Lokal forhåndsvisning uten Firebase: start en server i repoets rot (python -m http.server)
 // og åpne http://localhost:8000/avis/?fil=2026-11-17, som leser tools/avis/2026-11-17.json.
 // &eldre=2026-11-16 legger til en eldre utgave, og &vurdert=<dato>_<sak-id> later som en sak var
@@ -51,7 +57,7 @@ const KORT = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'short' }
 const KL = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Oslo' });
 const ISO_OSLO = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Oslo' }); // gir YYYY-MM-DD
 const iDag = () => ISO_OSLO.format(new Date());
-const DAGER_MED = 7; // så lenge en uvurdert sak følger med til nye utgaver
+const DAGER_MED = 7; // for utgaver uten uleste_fra (før 2026-12-26): så lenge fulgte en sak med
 
 let alle = [];              // alle sakene i visningen, også de som var vurdert, se normaliser()
 let saker = [];             // sakene som vises nå
@@ -126,10 +132,109 @@ function render(data, eldre = []) {
   $('ingress').textContent = data.ingress || '';
   $('idag').hidden = data.dato === iDag();
   $('updated').textContent = data.laget ? 'Laget kl. ' + KL.format(new Date(data.laget)) : '';
+  tegnLand(data.dagens_land);
   tegnFilter();
   tegnSaker();
   $('notice').hidden = true;
   $('avis').hidden = false;
+}
+
+// ---------- Dagens land ----------
+
+const SVG = 'http://www.w3.org/2000/svg';
+let verden = null; // Promise med /avis/land/verden.json, hentet første gang et land vises
+const hentVerden = () => (verden ||= fetch('/avis/land/verden.json').then((r) => {
+  if (!r.ok) throw new Error('kart');
+  return r.json();
+}).catch((e) => { verden = null; throw e; }));
+
+function s(tag, attr) {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attr)) e.setAttribute(k, v);
+  return e;
+}
+
+// Kartet: landet i farge med naboene rundt, og en ring om land som er for små til å ses. Verden
+// tegnes tre ganger ved siden av hverandre, så land ved datolinja også får naboer på begge sider.
+function landkart(kart, iso) {
+  const [x, y, bw, bh] = kart.land[iso].b;
+  const lite = Math.max(bw, bh);
+  const w = Math.min(1000, Math.max(bw * 2.6, bh * 2 * 1.5, lite < 3 ? (x > 880 || x < 120 ? 340 : 200) : 110)); // 340: Stillehavet, så noe land er med
+  const h = w / 1.5;
+  const cx = x + bw / 2;
+  const cy = y + bh / 2;
+  const svg = s('svg', { viewBox: [cx - w / 2, Math.max(0, cy - h / 2), w, h].join(' '), role: 'img', class: 'landkart' });
+  const g = s('g', { id: 'landkart-verden' });
+  g.append(s('path', { class: 'kart-andre', d: kart.andre + Object.keys(kart.land).filter((k) => k !== iso).map((k) => kart.land[k].d).join('') }));
+  g.append(s('path', { class: 'kart-valgt', d: kart.land[iso].d }));
+  svg.append(g, s('use', { href: '#landkart-verden', x: -1000 }), s('use', { href: '#landkart-verden', x: 1000 }));
+  if (lite < w * 0.05 || Math.min(bw, bh) < w * 0.03) svg.append(s('circle', { class: 'ring', cx, cy, r: Math.max(w * 0.035, lite * 0.7) }));
+  return svg;
+}
+
+function tegnLand(dl) {
+  $('land').hidden = !dl;
+  $('land-kort').replaceChildren();
+  $('land-svar').replaceChildren();
+  if (!dl || !/^[a-z]{2}$/.test(dl.iso)) { $('land').hidden = true; return; }
+  hentVerden().catch(() => {}); // i gang nå, så kartet er klart når kortet snus
+  const sider = [
+    ['flagg', 'Flagg', () => {
+      const i = el('img', 'landflagg');
+      i.src = '/avis/land/flagg/' + dl.iso + '.svg';
+      i.alt = snudd.has('land') ? 'Flagget til ' + dl.land : 'Dagens flagg';
+      return i;
+    }],
+    ['land', 'Land', () => el('span', 'land-ord', dl.land)],
+    ['hovedstad', 'Hovedstad', () => el('span', 'land-ord', dl.hovedstad)],
+    ['kart', 'Kart', () => {
+      const boks = el('span', 'land-kartboks');
+      hentVerden().then((k) => {
+        const kart = landkart(k, dl.iso);
+        kart.setAttribute('aria-label', 'Kart med dagens land markert');
+        boks.replaceChildren(kart);
+      }).catch(() => { boks.textContent = 'Klarte ikke å hente kartet.'; });
+      return boks;
+    }],
+  ];
+  const snudd = new Set();
+  const snu = (id, navn, innhold, b) => {
+    if (snudd.has(id)) return;
+    snudd.add(id);
+    const apent = el('div', 'landkort apent');
+    apent.tabIndex = -1;
+    apent.append(el('span', 'land-navn', navn), innhold());
+    b.replaceWith(apent);
+    return apent;
+  };
+  const svar = () => {
+    const box = $('land-svar');
+    if (snudd.size < sider.length) {
+      box.replaceChildren(el('p', 'land-hint', 'Snu alle kortene, så kommer huskeregelen.'));
+      return;
+    }
+    box.replaceChildren(el('h3', null, 'Slik husker du det'), el('p', 'huskeregel', dl.huskeregel));
+    if (dl.merknad) box.append(el('p', 'land-hint', dl.merknad + '.'));
+    const p = el('p', 'land-hint', 'Kilde: ');
+    (dl.kilder || []).forEach((k, i) => {
+      const a = el('a', null, k.navn);
+      a.href = k.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      p.append(i ? ', ' : '', a);
+    });
+    box.append(p);
+  };
+  for (const [id, navn, innhold] of sider) {
+    const b = el('button', 'landkort');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Vis ' + navn.toLowerCase());
+    b.append(el('span', 'land-navn', navn), el('span', 'land-skjult', '?'));
+    b.addEventListener('click', () => { snu(id, navn, innhold, b).focus({ preventScroll: true }); svar(); });
+    $('land-kort').append(b);
+    if (id === dl.vis) snu(id, navn, innhold, b);
+  }
+  svar();
 }
 
 // Det som var vurdert da siden ble lastet, er skjult. «Vis vurderte» viser de vurderte sakene fra
@@ -280,7 +385,7 @@ function tegnSaker() {
   const box = $('saker');
   box.replaceChildren();
   for (const s of hoved ? [hoved, ...nye.filter((x) => x !== hoved)] : nye) box.append(kort(s, s === hoved));
-  if (!nye.length) box.append(el('p', 'tom', saker.some((s) => !s.stilling) ? 'Ingen nye saker her i dag.' : 'Alt er vurdert.'));
+  if (!nye.length) box.append(el('p', 'tom', saker.some((s) => !s.stilling) || !alle.some((s) => !s.eldre && !s.stilling) ? 'Ingen nye saker her i dag.' : 'Alt er vurdert.'));
 
   $('stilling').replaceChildren(...(st ? [kort(st, false)] : []));
   $('stilling-blokk').hidden = !st;
@@ -567,7 +672,8 @@ if (lokal) {
         return;
       }
       const data = JSON.parse(snap.data().json);
-      const fra = dagerFor(data.dato, DAGER_MED);
+      const uleste = data.uleste_fra; // datoene med uvurderte saker, regnet ut av nattjobben
+      const fra = [dagerFor(data.dato, DAGER_MED), ...(uleste || [])].sort()[0];
       const [forrige, neste, lest] = await Promise.all([
         nabo(data.dato, '<'),
         nabo(data.dato, '>'),
@@ -575,7 +681,10 @@ if (lokal) {
       ]);
       // Bare den nyeste utgaven tar med uvurderte saker fra dagene før.
       let eldre = [];
-      if (!neste) {
+      if (!neste && uleste) {
+        const d = await Promise.all([...uleste].sort().reverse().map((x) => getDoc(doc(db, 'avis', x))));
+        eldre = d.filter((x) => x.exists()).map((x) => JSON.parse(x.data().json));
+      } else if (!neste) {
         const r = await getDocs(query(avis, where('dato', '>=', fra), where('dato', '<', data.dato), orderBy('dato', 'desc')));
         eldre = r.docs.map((d) => JSON.parse(d.data().json));
       }
