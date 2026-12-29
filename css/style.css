@@ -40,13 +40,14 @@
   --grid: #ECE7DE;
   --axis: #C9C1B3;
 
-  /* One fixed colour per site, never by rank (dataviz reference palette, slots 1-6). */
+  /* One fixed colour per site, never by rank (dataviz reference palette, slots 1-7). */
   --s-aiskilltrees: #2a78d6;
   --s-laeremedki: #eb6834;
   --s-skolesim: #1baf7a;
   --s-skogvoll: #eda100;
   --s-tavela: #e87ba4;
   --s-underkappa: #008300;
+  --s-sjakk-skogvoll: #6a4ce2;
   --s-all: #8E8678;
 }
 
@@ -69,6 +70,7 @@ html[data-theme="dark"] {
   --s-skogvoll: #c98500;
   --s-tavela: #d55181;
   --s-underkappa: #008300;
+  --s-sjakk-skogvoll: #9887ef;
   --s-all: #8A8F9E;
 }
 
