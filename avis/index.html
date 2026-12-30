@@ -10,8 +10,8 @@
   <link rel="icon" href="/avis/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/avis/apple-touch-icon.png">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-  <link rel="stylesheet" href="/css/style.css?v=712cb4c">
-  <link rel="stylesheet" href="css/avis.css?v=712cb4c">
+  <link rel="stylesheet" href="/css/style.css?v=17ead4f">
+  <link rel="stylesheet" href="css/avis.css?v=17ead4f">
 </head>
 <body>
   <a class="skip-link" href="#main">Hopp til innholdet</a>
@@ -55,6 +55,14 @@
         <h2 id="land-tittel">Dagens land</h2>
         <div class="land-kort" id="land-kort"></div>
         <div class="land-svar" id="land-svar" aria-live="polite"></div>
+      </section>
+
+      <!-- Dagens stilling fra sjakkrepertoaret: brettet vises, trekket, planene og varianten snus med et
+           klikk. Forklaringen kommer når alle er snudd. Tegnes av js/sjakk.js. -->
+      <section class="sjakk" id="sjakk" aria-labelledby="sjakk-tittel" hidden>
+        <h2 id="sjakk-tittel">Dagens sjakkstilling</h2>
+        <div class="sjakk-flate" id="sjakk-flate"></div>
+        <div class="land-svar" id="sjakk-svar" aria-live="polite"></div>
       </section>
 
       <div class="seg filter" id="filter" role="radiogroup" aria-label="Seksjon"></div>
@@ -152,7 +160,7 @@
     </div>
   </dialog>
 
-  <script src="/js/theme.js?v=712cb4c"></script>
-  <script type="module" src="js/avis.js?v=712cb4c"></script>
+  <script src="/js/theme.js?v=17ead4f"></script>
+  <script type="module" src="js/avis.js?v=17ead4f"></script>
 </body>
 </html>

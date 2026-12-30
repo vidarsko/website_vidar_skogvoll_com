@@ -133,6 +133,7 @@ function render(data, eldre = []) {
   $('idag').hidden = data.dato === iDag();
   $('updated').textContent = data.laget ? 'Laget kl. ' + KL.format(new Date(data.laget)) : '';
   tegnLand(data.dagens_land);
+  tegnSjakk(data.sjakk);
   tegnFilter();
   tegnSaker();
   $('notice').hidden = true;
@@ -241,6 +242,19 @@ function tegnLand(dl) {
     if (id === dl.vis) snu(id, navn, innhold, b);
   }
   svar();
+}
+
+// Dagens sjakkstilling (fra 2026-12-30): feltet sjakk ved siden av utgaven i Firestore, ikke i den.
+let sjakkNr = 0; // bare den sist viste utgaven får tegne
+function tegnSjakk(kort) {
+  const nr = ++sjakkNr;
+  $('sjakk').hidden = true;
+  if (!kort) return;
+  import('./sjakk.js' + new URL(import.meta.url).search).then((m) => {
+    if (nr !== sjakkNr) return;
+    m.tegn(kort, $('sjakk-flate'), $('sjakk-svar'));
+    $('sjakk').hidden = false;
+  }).catch(() => {}); // avisa skal vises også uten stillingen
 }
 
 // Det som var vurdert da siden ble lastet, er skjult. «Vis vurderte» viser de vurderte sakene fra
@@ -618,8 +632,10 @@ mountAuthBar($('auth'));
 
 if (lokal) {
   const hent = (f) => fetch('/tools/avis/' + f + '.json').then((r) => r.json());
-  Promise.all([hent(lokal), ...params.getAll('eldre').map(hent)])
-    .then(([data, ...eldre]) => {
+  const sjakk = params.get('sjakk'); // &sjakk=<fil>: et kort fra «tools/sjakk.py vis», lagret i repoets rot
+  Promise.all([hent(lokal), sjakk && fetch('/' + sjakk).then((r) => r.json()), ...params.getAll('eldre').map(hent)])
+    .then(([data, kort, ...eldre]) => {
+      data.sjakk = kort;
       vurdFor = new Map(params.getAll('vurdert').map((k) => [k, 1])); // &vurdert=<dato>_<sak-id>
       render(data, eldre);
       settNav(null, null);
@@ -678,6 +694,7 @@ if (lokal) {
         return;
       }
       const data = JSON.parse(snap.data().json);
+      if (snap.data().sjakk) data.sjakk = JSON.parse(snap.data().sjakk);
       const uleste = data.uleste_fra; // datoene med uvurderte saker, regnet ut av nattjobben
       const fra = [dagerFor(data.dato, DAGER_MED), ...(uleste || [])].sort()[0];
       const [forrige, neste, lest] = await Promise.all([

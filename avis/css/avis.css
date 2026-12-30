@@ -196,3 +196,29 @@ html[data-theme="dark"] .globus-dialog { --hav: #25364F; --hav-kant: #131C2A; --
 .globus-flate:active { cursor: grabbing; }
 .globus-knapper { display: flex; justify-content: center; gap: 8px; }
 .globus-knapper .btn { min-width: 44px; min-height: 40px; }
+
+/* Dagens sjakkstilling (fra 2026-12-30): brettet til venstre, tre kort som snus til høyre. */
+.sjakk { display: grid; gap: 12px; }
+.sjakk > h2 { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+.sjakk-flate { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 12px; }
+.sjakk-brettboks {
+  display: grid; gap: 10px; align-content: start; padding: 12px; min-width: 0; text-align: center;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.sjakkbrett { display: block; width: 100%; aspect-ratio: 1; border-radius: var(--radius-sm); }
+.sjakkbrett .lys { fill: #F1E4CE; } .sjakkbrett .mork { fill: #BC9468; }
+.sjakkbrett .sist { fill: #E3B93C; opacity: 0.5; }
+.sjakkbrett .koord { font-size: 8px; font-weight: 700; }
+.sjakkbrett .koord.pa-lys { fill: #8A6238; } .sjakkbrett .koord.pa-mork { fill: #F1E4CE; }
+.sjakkbrett .pil { stroke: #15703F; stroke-width: 7; stroke-linecap: round; opacity: 0.85; }
+.sjakkbrett .pilspiss { fill: #15703F; opacity: 0.85; }
+.sjakk-tur { font-weight: 700; }
+.sjakk-kort { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; min-width: 0; }
+.sjakk-kort .landkort { height: auto; min-height: 110px; }
+.sjakk-variant { place-self: center; display: grid; gap: 4px; justify-items: center; }
+.sjakk-variant .land-hint { overflow-wrap: anywhere; }
+.sjakk-planer { align-self: center; display: grid; gap: 10px; text-align: left; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.sjakk-planer strong { display: block; }
+@media (max-width: 700px) {
+  .sjakk-flate { grid-template-columns: minmax(0, 1fr); }
+}
