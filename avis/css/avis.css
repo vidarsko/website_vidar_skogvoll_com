@@ -210,8 +210,22 @@ html[data-theme="dark"] .globus-dialog { --hav: #25364F; --hav-kant: #131C2A; --
 .sjakkbrett .sist { fill: #E3B93C; opacity: 0.5; }
 .sjakkbrett .koord { font-size: 8px; font-weight: 700; }
 .sjakkbrett .koord.pa-lys { fill: #8A6238; } .sjakkbrett .koord.pa-mork { fill: #F1E4CE; }
-.sjakkbrett .pil { stroke: #15703F; stroke-width: 7; stroke-linecap: round; opacity: 0.85; }
-.sjakkbrett .pilspiss { fill: #15703F; opacity: 0.85; }
+/* Grønt er våre ideer, rødt og stiplet er trusler: samme farger som på sjakk.skogvoll.com. */
+.sjakk { --ide: #0B5A30; --trussel: #A8120B; }
+.sjakkbrett .pil { stroke-width: 7; opacity: 0.85; }
+.sjakkbrett .pil-ide { stroke: var(--ide); } .sjakkbrett .pil-trussel { stroke: var(--trussel); stroke-dasharray: 9 5; }
+.sjakkbrett .spiss-ide { fill: var(--ide); opacity: 0.85; } .sjakkbrett .spiss-trussel { fill: var(--trussel); opacity: 0.85; }
+.sjakkbrett .ring-ide, .sjakkbrett .ring-trussel { fill: none; stroke: var(--ide); stroke-width: 3; }
+.sjakkbrett .ring-trussel { stroke: var(--trussel); stroke-dasharray: 6 3; }
+.sjakk-ramme { position: relative; }
+.merkelapp {
+  position: absolute; translate: -50% -50%; padding: 2px 6px; border: 0; border-radius: 4px; cursor: pointer;
+  background: color-mix(in srgb, var(--lapp) 82%, transparent); color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; line-height: 16px; white-space: nowrap;
+}
+.merkelapp.ide { --lapp: var(--ide); } .merkelapp.trussel { --lapp: var(--trussel); }
+.merkelapp:hover, .merkelapp:focus-visible { background: var(--lapp); z-index: 1; }
+.merkelapp.lukket { width: 18px; height: 18px; padding: 0; border: 2px solid #FFFFFF; border-radius: 50%; }
+.merkelapp.lukket::before { content: ""; position: absolute; inset: -12px; }
 .sjakk-tur { font-weight: 700; }
 .sjakk-kort { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; min-width: 0; }
 .sjakk-kort .landkort { height: auto; min-height: 110px; }
@@ -219,6 +233,8 @@ html[data-theme="dark"] .globus-dialog { --hav: #25364F; --hav-kant: #131C2A; --
 .sjakk-variant .land-hint { overflow-wrap: anywhere; }
 .sjakk-planer { align-self: center; display: grid; gap: 10px; text-align: left; margin: 0; padding: 0; list-style: none; font-size: 15px; }
 .sjakk-planer strong { display: block; }
+.sjakk-planer .ide { color: var(--ide); } .sjakk-planer .trussel { color: var(--trussel); }
+html[data-theme="dark"] .sjakk-planer .ide { color: #6BD499; } html[data-theme="dark"] .sjakk-planer .trussel { color: #FF9187; }
 @media (max-width: 700px) {
   .sjakk-flate { grid-template-columns: minmax(0, 1fr); }
 }
